@@ -35,9 +35,9 @@ firma **HMAC-SHA256** para los tokens rotativos.
     hasta 30 h después de la entrada (margen por si salen tarde).
   El Excel incluye *Fecha Salida* y *Horas trabajadas* para estos turnos.
 
-> **¿Ya tenías la base de datos creada?** Corre
-> `supabase/migration_horarios.sql` en el SQL Editor de Supabase para
-> agregar el tipo de horario. Las áreas existentes quedan como
+> **¿Ya tenías la base de datos creada?** Vuelve a correr
+> `supabase/schema.sql` completo en el SQL Editor de Supabase. Agrega
+> lo que falte sin borrar datos; las áreas existentes quedan como
 > "Turno normal".
 
 ---
@@ -119,7 +119,6 @@ lib/
   qrToken.ts                         → firma y validación HMAC del QR rotativo
   schedules.ts                       → tipos de horario (normal, nocturno, 24 h)
 supabase/schema.sql                  → tablas, RLS y trigger de perfiles
-supabase/migration_horarios.sql      → migración para bases ya existentes
 ```
 
 ## Ideas para seguir mejorándolo

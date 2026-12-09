@@ -16,14 +16,16 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setInfo(null);
     setLoading(true);
 
-    const { error } = await supabase.auth.signUp({
+    const { data: signUpData, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -39,6 +41,15 @@ export default function RegisterPage() {
 
     if (error) {
       setError(error.message);
+      return;
+    }
+
+    // Si Supabase tiene activada la confirmación por correo, la cuenta se
+    // crea pero NO hay sesión hasta que la persona abra el enlace del correo.
+    if (!signUpData.session) {
+      setInfo(
+        `Cuenta creada. Te enviamos un correo a ${email} — abre el enlace de confirmación y después inicia sesión.`
+      );
       return;
     }
 
@@ -154,6 +165,7 @@ export default function RegisterPage() {
         </div>
 
         {error && <p className="error-text">{error}</p>}
+        {info && <div className="flash ok" style={{ marginBottom: 12 }}>{info}</div>}
 
         <button type="submit" className="btn" disabled={loading} style={{ width: "100%" }}>
           {loading ? "Creando cuenta…" : "Crear cuenta"}
