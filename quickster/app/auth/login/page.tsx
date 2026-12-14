@@ -30,11 +30,11 @@ export default function LoginPage() {
     }
 
     const userId = signInData.user?.id;
-    const { data: profile } = await supabase
+    const { data: profile, error: profileError } = await supabase
       .from("profiles")
       .select("role")
       .eq("id", userId)
-      .single();
+      .maybeSingle();
 
     // Sin perfil, las páginas de administrador/empleado regresan al login
     // y parecería que "no pasa nada". Mejor avisar con claridad.
@@ -42,7 +42,9 @@ export default function LoginPage() {
       await supabase.auth.signOut();
       setLoading(false);
       setError(
-        "Tu cuenta existe pero no tiene perfil (rol) en la base de datos. Pide al administrador del sistema que lo cree en Supabase."
+        profileError
+          ? `No se pudo leer tu perfil: ${profileError.message}${profileError.code ? ` (código ${profileError.code})` : ""}`
+          : "Tu cuenta existe pero no tiene perfil (rol) en la base de datos. Pide al administrador del sistema que lo cree en Supabase."
       );
       return;
     }

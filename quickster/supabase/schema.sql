@@ -123,6 +123,20 @@ create index if not exists areas_admin_idx
 
 
 -- ==========================================================
+-- 2b. PERMISOS DE ACCESO
+-- ==========================================================
+-- Supabase normalmente los da solo, pero si faltan la app no puede leer
+-- ni los perfiles ("permission denied"). Las reglas RLS de abajo siguen
+-- decidiendo qué filas ve cada quien.
+
+grant usage on schema public to anon, authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update on public.areas to authenticated;
+grant select, insert on public.area_employees to authenticated;
+grant select on public.attendance to authenticated;
+
+
+-- ==========================================================
 -- 3. FUNCIONES AUXILIARES
 -- ==========================================================
 -- SECURITY DEFINER para evitar recursión infinita entre las políticas
@@ -153,6 +167,10 @@ as $$
     where ae.area_id = _area_id and ae.employee_id = auth.uid()
   );
 $$;
+
+
+grant execute on function public.is_area_admin(uuid) to authenticated;
+grant execute on function public.is_area_employee(uuid) to authenticated;
 
 
 -- ==========================================================
